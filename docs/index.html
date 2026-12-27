@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مطابقة أسماء الموردين بالعربي</title>
+<style>
+  :root { --ink:#16202a; --muted:#5b6b7a; --line:#dde4ea; --bg:#f7f9fb; --yes:#1b6b4a; --no:#a4371f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif; }
+  main { max-width:820px; margin:0 auto; padding:34px 20px 60px; }
+  h1 { font-size:1.7rem; margin:0 0 6px; }
+  .byline { color:var(--muted); font-size:.9rem; margin:0 0 22px; }
+  .lede { color:var(--muted); margin:0 0 24px; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:0 0 20px; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin:0 0 6px; }
+  input[type=text] { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line);
+                     border-radius:8px; margin:0 0 14px; background:#fff; }
+  .verdict { display:flex; align-items:baseline; gap:14px; margin:6px 0 0; }
+  .verdict b { font-size:1.5rem; }
+  .yes { color:var(--yes); } .no { color:var(--no); }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; margin-top:8px; }
+  th, td { text-align:right; padding:7px 6px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-size:.8rem; }
+  td.num { font-variant-numeric:tabular-nums; }
+  .ok { color:var(--yes); } .bad { color:var(--no); }
+  footer { margin:28px 0 0; color:var(--muted); font-size:.88rem; }
+  code { background:#eef2f6; padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>مطابقة أسماء الموردين بالعربي</h1>
+  <p class="byline">Built by Fahmy Waleed · <a href="https://www.linkedin.com/in/fahmy-waleed/">LinkedIn</a> · <a href="https://github.com/Fahm12">GitHub</a></p>
+  <p class="lede">المورد الواحد بيوصل في الشهر تلات مرات بأشكال مختلفة: «شركة النور للتجارة والتوزيع» في الفاتورة، «النور للتجارة» في البنك، «النور» في الدفتر. الموديل بيقول: دول نفس الشركة ولا لأ، وبكام.</p>
+
+  <div class="panel">
+    <label for="a">الاسم الأول</label>
+    <input id="a" type="text" value="شركة النور للتجارة والتوزيع">
+    <label for="b">الاسم التاني</label>
+    <input id="b" type="text" value="النور للتجارة">
+    <div class="verdict"><b id="decision">—</b><span id="score" style="color:var(--muted)"></span></div>
+    <table>
+      <thead><tr><th>الإشارة</th><th>القيمة</th><th>الوزن</th></tr></thead>
+      <tbody id="features"></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2 style="font-size:1.05rem;margin:0 0 6px">الرقم الحقيقي</h2>
+    <p style="color:var(--muted);margin:0 0 10px;font-size:.92rem">على ١٦ زوج مكتوبين بإيدي زي ما المحاسب بيكتب، و٨ أزواج لشركات مختلفة متشابهة: F1 = 0.70. على أشكال ولّدها نفس المستودع بقواعده: 0.98. الرقم الأول هو اللي بيتصدّق.</p>
+    <table>
+      <thead><tr><th>الاسم</th><th>الشكل التاني</th><th>الصح</th><th>قرار الموديل</th></tr></thead>
+      <tbody id="human"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <p>الموديل: انحدار لوجستي على ١٥ إشارة قابلة للقراءة (تقاطع الكلمات، تشابه الحروف، مسافة التعديل، الكلمات اللي ملقتش لها نظير، وتعارض كلمة القطاع أو البلد). الأوزان دي نفس اللي في <code>docs/model.json</code>، وبتتقيّم هنا في المتصفح من غير سيرفر.</p>
+    <p>الحد المعروف: أسماء بتختلف في كلمة القطاع بس (للتجارة ضد للمقاولات) لسه بتتغلّب عليه، وأرامكس وأرامكو بيشوفهم زي بعض. الـREADME بيقول ده بالرقم.</p>
+    <p>Built by me, from scratch · <a href="https://github.com/Fahm12/arabic-supplier-match">github.com/Fahm12/arabic-supplier-match</a></p>
+  </footer>
+</main>
+<script>
+const LEGAL = ["شركه","شركة","مؤسسه","مؤسسة","المحدوده","المحدودة","القابضه","القابضة","ذ.م.م","ش.م.م","ش.م.ك","جروب","كوربوريشن","انك","هولدنج"];
+const FILLERS = ["و","ال","لل"];
+const QUALIFIERS = ["تجاره","تجارة","توزيع","مقاولات","اسمنت","حديد","تامين","تأمين","اتصالات","سكر","اسمده","أسمدة","بترول","غاز","بنك","مصرف","مصري","مصريه","مصريه","سعودي","سعوديه","اماراتي","كويتي","اردني","قطري","دواء","ادويه","اغذيه","صناعه","صناعات","زراعه","سياحه","فنادق","طيران","شحن","بريد","عقارات","تطوير","الكترونيات","برمجيات","طباعه","ورق","نسيج","ملابس","مواد","بناء","كهرباء","طاقه","مياه","تعليم","صحة","طبي"];
+const NAMES = ["exact","token_jaccard","token_containment","char_bigram_cosine","levenshtein_ratio",
+               "length_ratio","same_first_token","same_last_token","shares_a_number","token_count_gap",
+               "unmatched_left","unmatched_right","closest_unmatched","qualifier_conflict","qualifier_overlap"];
+const LABELS = {exact:"تطابق تام بعد التطبيع", token_jaccard:"تقاطع الكلمات", token_containment:"احتواء الكلمات",
+                char_bigram_cosine:"تقاطع ثنائيات الحروف", levenshtein_ratio:"تشابه مسافة التعديل",
+                length_ratio:"نسبة الطول", same_first_token:"نفس الكلمة الأولى", same_last_token:"نفس الكلمة الأخيرة",
+                shares_a_number:"رقم مشترك", token_count_gap:"فرق عدد الكلمات", unmatched_left:"كلمات بلا نظير (يمين)",
+                unmatched_right:"كلمات بلا نظير (شمال)", closest_unmatched:"أقرب كلمة بلا نظير",
+                qualifier_conflict:"تعارض كلمة القطاع", qualifier_overlap:"تقاطع كلمة القطاع"};
+
+function fold(text) {
+  return text.normalize("NFKC")
+    .replace(/[\u064b-\u0652\u0640]/g, "")
+    .replace(/[یى]/g, "ي").replace(/ک/g, "ك").replace(/[ھة]/g, "ه")
+    .replace(/[إأآٱ]/g, "ا")
+    .replace(/[^\w\s\u0600-\u06ff]/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+const tokens = text => fold(text).split(" ").filter(Boolean);
+const bare = t => (t.startsWith("ال") && t.length > 3) ? t.slice(2) : t;
+function contentTokens(text) {
+  const legal = new Set(LEGAL.map(fold));
+  return tokens(text).filter(t => !legal.has(t) && !FILLERS.includes(t) && t.length > 1);
+}
+function qualifiers(text) {
+  return new Set(contentTokens(text).map(bare).filter(t => QUALIFIERS.map(fold).includes(t)));
+}
+function bigrams(text) {
+  const joined = fold(text).replace(/ /g, "");
+  const out = new Set();
+  for (let i = 0; i < joined.length - 1; i++) out.add(joined.slice(i, i + 2));
+  return out;
+}
+function levRatio(a, b) {
+  a = fold(a); b = fold(b);
+  if (!a || !b) return 0;
+  let previous = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++) {
+      current.push(Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i-1] !== b[j-1] ? 1 : 0)));
+    }
+    previous = current;
+  }
+  return 1 - previous[b.length] / Math.max(a.length, b.length);
+}
+function unmatched(left, right) {
+  const l = contentTokens(left), r = contentTokens(right);
+  const lone = (words, others) => words.filter(w => !others.some(o => levRatio(w, o) >= 0.8));
+  return [lone(l, r), lone(r, l)];
+}
+function featurise(left, right) {
+  const lt = tokens(left), rt = tokens(right);
+  const ls = new Set(lt), rs = new Set(rt);
+  const inter = [...ls].filter(t => rs.has(t)).length;
+  const union = new Set([...ls, ...rs]).size || 1;
+  const lb = bigrams(left), rb = bigrams(right);
+  const bInter = [...lb].filter(g => rb.has(g)).length;
+  const bUnion = new Set([...lb, ...rb]).size || 1;
+  const [uLeft, uRight] = unmatched(left, right);
+  const ql = qualifiers(left), qr = qualifiers(right);
+  const qInter = [...ql].filter(q => qr.has(q)).length;
+  const qUnion = new Set([...ql, ...qr]).size || 1;
+  const numL = (left.match(/\d+/g) || []), numR = (right.match(/\d+/g) || []);
+  let closest = 1;
+  if (uLeft.length && uRight.length) {
+    closest = Math.min(...uLeft.flatMap(a => uRight.map(b => levRatio(a, b))));
+  }
+  return {
+    exact: fold(left) === fold(right) ? 1 : 0,
+    token_jaccard: inter / union,
+    token_containment: inter / (Math.min(ls.size, rs.size) || 1),
+    char_bigram_cosine: bInter / bUnion,
+    levenshtein_ratio: levRatio(left, right),
+    length_ratio: Math.min(left.length, right.length) / (Math.max(left.length, right.length) || 1),
+    same_first_token: (lt[0] && rt[0] && lt[0] === rt[0]) ? 1 : 0,
+    same_last_token: (lt.length && rt.length && lt[lt.length-1] === rt[rt.length-1]) ? 1 : 0,
+    shares_a_number: numL.some(n => numR.includes(n)) ? 1 : 0,
+    token_count_gap: Math.abs(lt.length - rt.length) / (Math.max(lt.length, rt.length) || 1),
+    unmatched_left: uLeft.length,
+    unmatched_right: uRight.length,
+    closest_unmatched: closest,
+    qualifier_conflict: (ql.size && qr.size && qInter === 0) ? 1 : 0,
+    qualifier_overlap: qInter / qUnion,
+  };
+}
+
+let model = null;
+function render() {
+  if (!model) return;
+  const left = document.getElementById("a").value, right = document.getElementById("b").value;
+  const values = featurise(left, right);
+  let z = model.intercept;
+  const rows = [];
+  for (const name of NAMES) {
+    const contribution = model.weights[NAMES.indexOf(name)] * values[name];
+    z += contribution;
+    rows.push({name, value: values[name], contribution});
+  }
+  const probability = 1 / (1 + Math.exp(-z));
+  const match = probability >= model.threshold;
+  const decision = document.getElementById("decision");
+  decision.textContent = match ? "نفس الشركة" : "شركتين";
+  decision.className = match ? "yes" : "no";
+  document.getElementById("score").textContent =
+    `الاحتمال ${probability.toFixed(2)} · الحد ${model.threshold.toFixed(2)}`;
+  rows.sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));
+  document.getElementById("features").innerHTML = rows.slice(0, 6).map(row => `
+    <tr><td>${LABELS[row.name] || row.name}</td>
+        <td class="num">${typeof row.value === "number" ? row.value.toFixed(2) : row.value}</td>
+        <td class="num">${row.contribution >= 0 ? "+" : ""}${row.contribution.toFixed(2)}</td></tr>`).join("");
+}
+
+fetch("model.json").then(r => r.json()).then(data => {
+  model = data;
+  document.getElementById("human").innerHTML = (data.human || []).map(row => `
+    <tr><td>${row.left}</td><td>${row.right}</td>
+        <td>${row.label ? "نفس الشركة" : "مختلفتين"}</td>
+        <td class="${row.correct ? "ok" : "bad"}">${row.predicted ? "نفس الشركة" : "شركتين"}</td></tr>`).join("");
+  document.getElementById("a").addEventListener("input", render);
+  document.getElementById("b").addEventListener("input", render);
+  render();
+});
+</script>
+</body>
+</html>

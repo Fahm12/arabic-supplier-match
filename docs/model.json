@@ -1,0 +1,211 @@
+{
+ "features": [
+  "exact",
+  "token_jaccard",
+  "token_containment",
+  "char_bigram_cosine",
+  "levenshtein_ratio",
+  "length_ratio",
+  "same_first_token",
+  "same_last_token",
+  "shares_a_number",
+  "token_count_gap",
+  "unmatched_left",
+  "unmatched_right",
+  "closest_unmatched",
+  "qualifier_conflict",
+  "qualifier_overlap"
+ ],
+ "weights": [
+  0.052539,
+  0.132703,
+  0.337963,
+  4.582834,
+  2.541108,
+  -0.35613,
+  -1.633953,
+  0.593446,
+  0.0,
+  -0.209129,
+  -0.510359,
+  -1.468637,
+  1.747538,
+  -0.429559,
+  0.987981
+ ],
+ "intercept": -0.455942,
+ "threshold": 0.5,
+ "human": [
+  {
+   "left": "شركة السويدي إليكتريك",
+   "right": "السويدى اليكتريك",
+   "label": 1,
+   "predicted": 1,
+   "correct": true
+  },
+  {
+   "left": "البنك الأهلي المصري",
+   "right": "الاهلى المصرى",
+   "label": 1,
+   "predicted": 1,
+   "correct": true
+  },
+  {
+   "left": "مؤسسة الخير للتجارة والتوزيع",
+   "right": "الخير للتجارة",
+   "label": 1,
+   "predicted": 1,
+   "correct": true
+  },
+  {
+   "left": "شركة النور للمقاولات العامة",
+   "right": "النور مقاولات",
+   "label": 1,
+   "predicted": 1,
+   "correct": true
+  },
+  {
+   "left": "مجموعة طلعت مصطفى القابضة",
+   "right": "طلعت مصطفي",
+   "label": 1,
+   "predicted": 1,
+   "correct": true
+  },
+  {
+   "left": "شركة الإسكندرية للأسمنت",
+   "right": "اسكندرية للاسمنت",
+   "label": 1,
+   "predicted": 1,
+   "correct": true
+  },
+  {
+   "left": "أرامكس للبريد السريع",
+   "right": "ارامكس",
+   "label": 1,
+   "predicted": 1,
+   "correct": true
+  },
+  {
+   "left": "شركة الدلتا للسكر",
+   "right": "دلتا السكر",
+   "label": 1,
+   "predicted": 1,
+   "correct": true
+  },
+  {
+   "left": "البنك الأهلي المصري",
+   "right": "البنك الأهلي السعودي",
+   "label": 0,
+   "predicted": 1,
+   "correct": false
+  },
+  {
+   "left": "شركة النور للتجارة",
+   "right": "شركة النور للمقاولات",
+   "label": 0,
+   "predicted": 1,
+   "correct": false
+  },
+  {
+   "left": "مؤسسة الخير للتجارة",
+   "right": "مؤسسة الخير للتوظيف",
+   "label": 0,
+   "predicted": 1,
+   "correct": false
+  },
+  {
+   "left": "المصرية للاتصالات",
+   "right": "المصرية للتأمين",
+   "label": 0,
+   "predicted": 1,
+   "correct": false
+  },
+  {
+   "left": "شركة الدلتا للسكر",
+   "right": "شركة الدلتا للأسمدة",
+   "label": 0,
+   "predicted": 1,
+   "correct": false
+  },
+  {
+   "left": "مجموعة طلعت مصطفى",
+   "right": "مجموعة مصطفى محمود",
+   "label": 0,
+   "predicted": 0,
+   "correct": true
+  },
+  {
+   "left": "أرامكس",
+   "right": "أرامكو",
+   "label": 0,
+   "predicted": 1,
+   "correct": false
+  },
+  {
+   "left": "الشركة العربية للأسمنت",
+   "right": "الشركة العربية للحديد",
+   "label": 0,
+   "predicted": 1,
+   "correct": false
+  }
+ ],
+ "metrics": {
+  "logistic": {
+   "at_0.5": {
+    "precision": 0.992,
+    "recall": 0.926,
+    "f1": 0.958,
+    "threshold": 0.5
+   },
+   "at_best_threshold": {
+    "precision": 0.992,
+    "recall": 0.971,
+    "f1": 0.981,
+    "threshold": 0.21000000000000002
+   },
+   "pr_auc": 0.996
+  },
+  "boosting": {
+   "at_0.5": {
+    "precision": 0.971,
+    "recall": 0.971,
+    "f1": 0.971,
+    "threshold": 0.5
+   },
+   "at_best_threshold": {
+    "precision": 0.971,
+    "recall": 0.993,
+    "f1": 0.982,
+    "threshold": 0.07
+   },
+   "pr_auc": 0.998
+  },
+  "rule_exact_match": {
+   "at_0.5": {
+    "precision": 1.0,
+    "recall": 0.14,
+    "f1": 0.245,
+    "threshold": 0.5
+   },
+   "pr_auc": null
+  },
+  "rule_token_overlap": {
+   "at_0.5": {
+    "precision": 1.0,
+    "recall": 0.471,
+    "f1": 0.64,
+    "threshold": 0.5
+   },
+   "pr_auc": null
+  },
+  "rule_char_bigrams": {
+   "at_0.5": {
+    "precision": 1.0,
+    "recall": 0.809,
+    "f1": 0.894,
+    "threshold": 0.5
+   },
+   "pr_auc": null
+  }
+ }
+}
